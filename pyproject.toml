@@ -1,0 +1,81 @@
+[project]
+name = "quantum-workshop"
+version = "0.1.0"
+description = "GTG TC Quantum Computing Workshop"
+authors = [
+    { name = "Harrison Totty", email = "harrison+gh@totty.dev" }
+]
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "bloqade>=0.24.0",
+    "ipympl>=0.9.7",
+    "ipysigma>=0.24.5",
+    "jupyterlab>=4.4.4",
+    "jupyterlab-deck>=0.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15.0",
+    "poethepoet>=0.34.0",
+    "pytest>=8.3.5",
+    "pytest-cov>=6.1.1",
+    "pytest-randomly>=3.16.0",
+    "ruff>=0.11.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ----- MyPy -----
+
+[tool.mypy]
+files = "src/**/*.py"
+ignore_errors = false
+ignore_missing_imports = true
+pretty = true
+show_column_numbers = true
+show_error_codes = true
+show_error_context = true
+
+# Only relevant for people who use pyright as the backend of their type analysis
+# tool.
+[tool.pyright]
+include = ["src/quantum_workshop"]
+exclude = ["**/__pycache__"]
+executionEnvironments = [{ root = "src/quantum_workshop" }]
+
+# ----- Poe the Poet -----
+
+[tool.poe.tasks]
+lint.shell = "ruff check --fix && mypy"
+format = "ruff format"
+test = "pytest"
+login.shell = "aws sso login --profile=workshop"
+
+[tool.poe.tasks.workshop]
+env = { "AWS_PROFILE" = "workshop", "PYTHONWARNINGS" = "ignore" }
+shell = "jupyter lab --IdentityProvider.token='' --ServerApp.file_to_run=workshop.ipynb"
+
+[tool.poe.tasks.desktop]
+env = { "AWS_PROFILE" = "workshop", "PYTHONWARNINGS" = "ignore" }
+shell = "jlab --python-path ./.venv/bin/python --working-dir ."
+
+# ----- Pytest -----
+
+[tool.pytest.ini_options]
+addopts = "-v --cov=quantum_workshop"
+python_files = "*.py"
+python_functions = "test_*"
+pythonpath = "src/quantum_workshop"
+testpaths = "tests"
+
+# ----- Ruff -----
+
+[tool.ruff.format]
+exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+exclude = ["*.ipynb"]

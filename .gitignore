@@ -1,0 +1,28 @@
+# .gitignore file
+# ---------------
+
+# Generic Stuff
+.DS_Store
+.idea
+*.log
+tmp/
+
+# Python Stuff
+*.py[cod]
+*.egg
+build
+htmlcov
+
+# Jupyter Stuff
+.ipynb_checkpoints/
+.jupyter/
+
+# Batch Job Files
+partial-batch*.json
+
+# Scratchpad
+quantum-scratchpad.ipynb
+
+# Job Files
+*.graph
+*.json
